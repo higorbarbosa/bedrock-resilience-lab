@@ -2,7 +2,6 @@
 import concurrent.futures as futures
 import datetime as dt
 import json
-import math
 import secrets
 import statistics
 import sys
@@ -137,9 +136,22 @@ else:
                   r.get('model','-').ljust(6),'answer',r.get('answer','-'),' | ',r['elapsed'],'ms',flush=True)
         else:print(json.dumps(r,indent=2))
     if cmd in ('baseline','protected'):
+        if any(json.loads(line)['batch']==cmd for line in results.read_text().splitlines()):
+            sys.exit('Batch already recorded. Archive .lab-results and reset before repeating both batches.')
         for case in ['delivery','returns','delivery','shipping','returns','delivery']:
-            record(ask(case,cmd))
+            row=ask(case,cmd)
+            if row['status']!=200:
+                sys.exit(f"HTTP {row['status']} {row.get('reason','')}. Wait for key propagation if 403. Archive results and reset before retrying.")
+            record(row)
             time.sleep(.65)
+    elif cmd=='ready':
+        for i in range(1,7):
+            r=ask('warranty','baseline','persistent')
+            print('Probe',i,'HTTP',r['status'],r.get('reason','-'),flush=True)
+            if r.get('reason')!='Simulated503':
+                sys.exit('Check permissions or wait for propagation. No model call required.')
+            time.sleep(.7)
+        print('All probes reached Lambda. No tokens used.')
     elif cmd=='burst':
         with futures.ThreadPoolExecutor(12) as pool:
             for r in pool.map(ask,['delivery']*12):record(r)
