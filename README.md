@@ -58,11 +58,26 @@ flowchart LR
 
 ### 1. Deploy the REST API and inspect the stack
 
+#### Explore the project
+
+📂 **bedrock-resilience-lab/**<br>
+├─ 📄 [`code/stack.py`](code/stack.py) — defines the API<br>
+├─ 📄 [`code/worker.py`](code/worker.py) — handles inference and failures<br>
+└─ 📄 [`lab.py`](lab.py) — deploys and runs probes
+
+☁️ **What gets created** · `lab.py create` — API Gateway limits traffic, Lambda handles requests and DynamoDB stores state. Use CloudWatch logs and X-Ray traces to investigate latency.
+
 Choose **Preferences → Largest** for easier reading. Run the commands below in one terminal. The [client](lab.py) builds a [CloudFormation template](code/stack.py) and saves the stack ID in `.lab.json`. Keep this private file until cleanup. The generated name begins with reslab-.
 
 ```bash
 git clone https://github.com/higorbarbosa/bedrock-resilience-lab.git
 cd bedrock-resilience-lab
+ls -1
+```
+
+Check that the listing includes `code`. If it’s missing, check your directory with `pwd` before continuing.
+
+```bash
 python3 --version
 aws --version
 python3 lab.py create
