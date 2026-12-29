@@ -4,11 +4,13 @@
 
 Quando um cliente pergunta em quantos dias vai receber uma compra, a equipe de atendimento já conhece o prazo da loja. O desafio é deixar essa informação à mão, tanto para quem conversa pelo chat quanto para o atendente que está no meio de uma ligação.
 
-Um assistente de IA pode consultar as políticas da loja e responder em poucas palavras. Durante uma promoção, centenas de pessoas podem fazer a mesma pergunta. Se o modelo começar a demorar, cada nova tentativa aumenta a carga justamente quando o serviço já está sob pressão. Quais perguntas dá para responder sem chamar o modelo de novo? E quando vale a pena parar de insistir?
+## Conhecendo a API de atendimento da loja
 
-## O experimento
+Vamos testar uma API que responde a dúvidas sobre as políticas de uma loja virtual. Durante uma promoção, vários clientes perguntam sobre o mesmo prazo de entrega. Vale a pena pedir ao modelo que escreva a mesma resposta a cada chamada?
 
-Vamos enviar seis perguntas duas vezes pela mesma API assinada. Na primeira rodada, o Amazon Nova Lite responde a todas. Na segunda, vamos aproveitar respostas ainda válidas no DynamoDB. Com uma pergunta sobre garantia, vamos interromper o caminho principal, usar o Nova Micro e acompanhar a volta ao Lite. Ao final, você vai conseguir distinguir um HTTP 429 real na entrada da API de uma falha que simulamos dentro da Lambda.
+Você vai enviar seis perguntas duas vezes. Na primeira rodada, o Nova Lite responde a todas. Na segunda, a aplicação reaproveita as respostas ainda válidas no DynamoDB.
+
+Uma pergunta sobre garantia serve para testar outro cenário. Vamos simular uma falha na Lambda, acompanhar a troca para o Nova Micro e a volta ao Lite. Depois vamos comparar os registros com os de um HTTP 429 real no API Gateway.
 
 **Nível** Intermediário · **Duração** 35 a 55 minutos · **Região** Norte da Virgínia, us-east-1 · **Custo estimado** Reserve de US$ 0,01 a US$ 0,50 para uma execução curta com limpeza imediata, antes dos créditos. Repetições, painéis, alarmes, logs, rastros e itens armazenados podem gerar cobranças adicionais.
 
@@ -65,7 +67,9 @@ flowchart LR
 ├─ 📄 [`code/worker.py`](code/worker.py) — trata inferência e falhas<br>
 └─ 📄 [`lab.py`](lab.py) — implanta e executa testes
 
-☁️ **O que será criado** · `lab.py create` — O API Gateway limita o tráfego, a Lambda processa requisições e o DynamoDB guarda o estado. Os logs do CloudWatch e rastros do X-Ray ajudam a investigar a latência.
+☁️ **O que vamos criar na AWS?**
+
+A implantação começa com `lab.py create`. O API Gateway limita o tráfego, a Lambda processa requisições e o DynamoDB guarda o estado. Os logs do CloudWatch e rastros do X-Ray ajudam a investigar a latência.
 
 Para facilitar a leitura, escolha **Preferences → Largest**. Execute os comandos no mesmo terminal. O [cliente](lab.py) gera um [template do CloudFormation](code/stack.py) e salva o ID da stack em `.lab.json`. Guarde esse arquivo privado até a limpeza. O nome começa com reslab-.
 

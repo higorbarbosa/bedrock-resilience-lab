@@ -4,11 +4,13 @@
 
 When a customer asks a store how long delivery takes, the support team already knows the answer. The challenge is making that answer easy to find, whether someone asks in a chat window or an agent looks it up during a call.
 
-An assistant can turn the store’s policies into short answers. During a sale, hundreds of customers may ask the same question. If the model slows down, every retry adds more work just when the service has the least room to spare. Which requests can we answer without calling the model again? And when should we stop trying?
+## Meet the store’s support API
 
-## The experiment
+We’ll test an API that answers questions about an online store’s policies. During a sale, many shoppers ask about the same delivery window. Should the model write the same reply every time?
 
-We’ll send six questions through the same signed API twice. First, Amazon Nova Lite handles every request. Then we’ll reuse valid answers in DynamoDB. A separate warranty question lets us break the primary path, use Nova Micro and watch the application return to Lite. You’ll be able to tell a real HTTP 429 at the edge from a failure we deliberately inject inside Lambda.
+You’ll send six questions twice. Nova Lite answers all six on the first pass. On the second, the application reuses answers that are still valid in DynamoDB.
+
+A warranty question lets us simulate a failure inside Lambda, watch the switch to Nova Micro and follow the recovery to Lite. We’ll compare that evidence with a real HTTP 429 from API Gateway.
 
 **Level** Intermediate · **Time** 35–55 minutes · **Region** US East (N. Virginia), us-east-1 · **Budget** Allow US$0.01–0.50 for a short run with prompt cleanup, before credits. This is an estimate. Repeated tests, active dashboards, alarms, logs, traces and stored items can add charges.
 
@@ -65,7 +67,9 @@ flowchart LR
 ├─ 📄 [`code/worker.py`](code/worker.py) — handles inference and failures<br>
 └─ 📄 [`lab.py`](lab.py) — deploys and runs probes
 
-☁️ **What gets created** · `lab.py create` — API Gateway limits traffic, Lambda handles requests and DynamoDB stores state. Use CloudWatch logs and X-Ray traces to investigate latency.
+☁️ **What will we create on AWS?**
+
+Deployment starts with `lab.py create`. API Gateway limits traffic, Lambda handles requests and DynamoDB stores state. Use CloudWatch logs and X-Ray traces to investigate latency.
 
 Choose **Preferences → Largest** for easier reading. Run the commands below in one terminal. The [client](lab.py) builds a [CloudFormation template](code/stack.py) and saves the stack ID in `.lab.json`. Keep this private file until cleanup. The generated name begins with reslab-.
 
